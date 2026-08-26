@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Type, Eye, Volume2, MoveHorizontal, Sparkles, Check, Settings2, X } from 'lucide-react';
 
 export function AccessibilityToolbar() {
@@ -28,27 +28,75 @@ export function AccessibilityToolbar() {
     document.documentElement.classList.toggle('reduced-motion', next);
   };
 
-  const toggleScreenReader = () => {
-    const next = !screenReaderSim;
-    setScreenReaderSim(next);
-    if (next) {
-      speakText("Accessibility Voice Reader Activated. Move your cursor over any element to hear its screen reader description.");
-    } else {
-      window.speechSynthesis?.cancel();
-    }
-  };
-
   const speakText = (text) => {
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.95;
+      utterance.rate = 1.0;
       utterance.pitch = 1.0;
       utterance.onstart = () => setActiveSpeech(true);
       utterance.onend = () => setActiveSpeech(false);
+      utterance.onerror = () => setActiveSpeech(false);
       window.speechSynthesis.speak(utterance);
     }
   };
+
+  const toggleScreenReader = () => {
+    const next = !screenReaderSim;
+    setScreenReaderSim(next);
+    if (next) {
+      speakText("Voice Screen Reader Activated. Hover or tab over any element to hear its description.");
+    } else {
+      window.speechSynthesis?.cancel();
+      setActiveSpeech(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!screenReaderSim) return;
+
+    let debounceTimer = null;
+    let lastSpokenText = '';
+
+    const handleHoverOrFocus = (e) => {
+      const target = e.target.closest('button, a, h1, h2, h3, h4, input, [role], .gold-card, .badge-gold, .badge-green, .badge-purple, p');
+      if (!target) return;
+
+      const ariaLabel = target.getAttribute('aria-label');
+      let textToSpeak = ariaLabel || target.innerText || target.textContent;
+
+      if (!textToSpeak) return;
+
+      textToSpeak = textToSpeak.trim().replace(/\s+/g, ' ');
+      if (textToSpeak.length > 100) {
+        textToSpeak = textToSpeak.substring(0, 100) + '...';
+      }
+
+      if (textToSpeak === lastSpokenText) return;
+
+      let prefix = '';
+      if (target.tagName === 'BUTTON') prefix = 'Button: ';
+      else if (target.tagName === 'A') prefix = 'Link: ';
+      else if (/^H[1-6]$/.test(target.tagName)) prefix = `Heading level ${target.tagName[1]}: `;
+      else if (target.tagName === 'INPUT') prefix = 'Input field: ';
+
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        lastSpokenText = textToSpeak;
+        speakText(`${prefix}${textToSpeak}`);
+      }, 200);
+    };
+
+    document.addEventListener('mouseover', handleHoverOrFocus);
+    document.addEventListener('focusin', handleHoverOrFocus);
+
+    return () => {
+      clearTimeout(debounceTimer);
+      document.removeEventListener('mouseover', handleHoverOrFocus);
+      document.removeEventListener('focusin', handleHoverOrFocus);
+      window.speechSynthesis?.cancel();
+    };
+  }, [screenReaderSim]);
 
   return (
     <div style={{ position: 'fixed', bottom: '24px', left: '24px', zIndex: 9999 }}>

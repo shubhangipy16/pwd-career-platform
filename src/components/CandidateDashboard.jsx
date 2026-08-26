@@ -1,13 +1,20 @@
-import React, { useState } from 'react';
-import { CheckCircle2, Clock, Sparkles, Accessibility, Eye, Volume2, Monitor, ShieldCheck, ArrowUpRight, Award, Briefcase, FileText, Settings, Heart, Laptop } from 'lucide-react';
+import { CapabilityMappingForm } from './CapabilityMappingForm';
+import { CandidatePool } from './CandidatePool';
+import { BookOpen, Layers, Target } from 'lucide-react';
 
 export function CandidateDashboard({ isPwdMode = true, onOpenAriaChat, onOpenJobs }) {
   const [candidateName, setCandidateName] = useState(isPwdMode ? 'Aarav Sharma' : 'Priya Roy');
   const [disabilityCategory, setDisabilityCategory] = useState('Visual Impairment (Screen Reader User)');
-  const [activeTab, setActiveTab] = useState('overview');
+  const [isCapabilityFormOpen, setIsCapabilityFormOpen] = useState(false);
 
   return (
     <section style={{ padding: '3.5rem 0', position: 'relative' }}>
+      <CapabilityMappingForm
+        isOpen={isCapabilityFormOpen}
+        onClose={() => setIsCapabilityFormOpen(false)}
+        onSaveProfile={() => {}}
+      />
+
       <div className="container-wide">
         {/* Top Header Greeting */}
         <div style={{
@@ -32,23 +39,21 @@ export function CandidateDashboard({ isPwdMode = true, onOpenAriaChat, onOpenJob
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <button onClick={() => setIsCapabilityFormOpen(true)} className="btn-gold" style={{ fontSize: '0.85rem' }}>
+              <Layers size={15} /> Map My Capabilities
+            </button>
             <button onClick={onOpenAriaChat} className="btn-gold-outline" style={{ fontSize: '0.85rem' }}>
               <Sparkles size={15} /> Ask ARIA Copilot
             </button>
-            <button onClick={onOpenJobs} className="btn-gold" style={{ fontSize: '0.85rem' }}>
-              Explore Accessible Jobs <ArrowUpRight size={16} />
+            <button onClick={onOpenJobs} className="btn-gold-outline" style={{ fontSize: '0.85rem' }}>
+              Explore Jobs <ArrowUpRight size={16} />
             </button>
           </div>
         </div>
 
         {/* Dashboard Top Banner — Readiness Score & Compact KPI Cards matching attached UI */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(12, 1fr)',
-          gap: '1.5rem',
-          marginBottom: '2.5rem'
-        }}>
+        <div className="dashboard-grid">
           {/* Main Readiness & Candidate Profile Card (7 Columns) */}
           <div className="gold-card" style={{
             gridColumn: 'span 7',
@@ -197,7 +202,7 @@ export function CandidateDashboard({ isPwdMode = true, onOpenAriaChat, onOpenJob
 
         {/* Section 2: PwD Accessibility Profile & Accessibility Compatibility Score */}
         {isPwdMode && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gap: '1.5rem', marginBottom: '2.5rem' }}>
+          <div className="dashboard-grid">
             {/* Dedicated Accessibility Profile Card (7 Columns) */}
             <div className="gold-card" style={{ gridColumn: 'span 7', padding: '2rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
@@ -279,6 +284,45 @@ export function CandidateDashboard({ isPwdMode = true, onOpenAriaChat, onOpenJob
             </div>
           </div>
         )}
+
+        {/* Section 3: Micro-Learning Module Progress Tracking UI (Dev 2 Feature) */}
+        <div className="gold-card" style={{ padding: '2rem', marginBottom: '3rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+            <div>
+              <span className="badge-gold">Continuous Upskilling Feed</span>
+              <h3 style={{ fontSize: '1.4rem', fontWeight: 700, marginTop: '0.35rem' }}>
+                Micro-Learning Module Progress Tracking
+              </h3>
+            </div>
+            <button onClick={() => setIsCapabilityFormOpen(true)} className="btn-gold-outline" style={{ fontSize: '0.82rem' }}>
+              Update Upskilling Goals
+            </button>
+          </div>
+
+          <div className="grid-4">
+            {[
+              { name: "SQL Database Queries & Aggregations", progress: 85, status: "8/10 Lessons", tag: "Analytics Track" },
+              { name: "Screen Reader Shortcuts & WCAG AA", progress: 100, status: "12/12 Completed ✓", tag: "Accessibility Certification" },
+              { name: "Python Pandas Data Wrangling", progress: 65, status: "6/9 Lessons", tag: "Data Science" },
+              { name: "Accessible UI/UX Design Guidelines", progress: 90, status: "9/10 Lessons", tag: "Design Track" }
+            ].map((mod, idx) => (
+              <div key={idx} className="gold-card-subtle" style={{ padding: '1.25rem' }}>
+                <span className="badge-purple" style={{ fontSize: '0.68rem', marginBottom: '0.5rem' }}>{mod.tag}</span>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '0.5rem', lineHeight: 1.4 }}>{mod.name}</h4>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: '0.4rem' }}>
+                  <span>{mod.status}</span>
+                  <span style={{ fontWeight: 700, color: mod.progress === 100 ? '#4ADE80' : 'var(--gold-primary)' }}>{mod.progress}%</span>
+                </div>
+                <div style={{ height: '6px', background: '#222', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{ width: `${mod.progress}%`, height: '100%', background: mod.progress === 100 ? '#4ADE80' : 'linear-gradient(90deg, #D6A33A 0%, #B98228 100%)' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Section 4: Ready-To-Hire PwD Candidates Gallery */}
+        <CandidatePool onRequestInterview={(c) => {}} />
       </div>
     </section>
   );
